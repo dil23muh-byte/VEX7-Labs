@@ -1,0 +1,25 @@
+VEX7 LABS v2.9 — GALAXY BACKDROP & INTERACTIVE EARTH
+
+Homepage
+- Removed the 3D fox hero stage from the homepage.
+- Removed the homepage “Products & Projects” card section.
+- Reworked the hero into a centered introduction and placed a large interactive Earth in the former projects area.
+
+Galaxy background
+- Added the supplied `our_milky_way_galaxy.glb` as `assets/models/milky-way-background.glb`.
+- Rendered the 3D point-cloud galaxy as a softly moving, full-screen background layer.
+- Added reduced-motion and low-power handling for the background renderer.
+
+Interactive Earth
+- Added a large Three.js / globe.gl Earth with day and night surface textures.
+- Solar lighting follows the current UTC date and time; the twilight boundary is blended smoothly.
+- Loads country boundaries and displays a country name when a country is clicked.
+- Supports click-and-drag rotation, touch rotation and wheel/pinch zoom through globe controls.
+- Estimates the visitor's country and coordinates from the public IP geolocation endpoint, centers the globe on that position and shows a pulsing red marker/ring.
+- Uses ipwho.is first and ipapi.co as a fallback. IP-based location is approximate and may be affected by VPNs, mobile networks and ISP routing.
+- Added a privacy notice describing IP geolocation requests and third-party asset/data loading.
+
+Compatibility
+- Preserved the other VEX7 pages, navigation, existing app content, seasonal effects, theme switch, language switch and site search.
+- Added Turkish/English strings for the new homepage and privacy content.
+- The globe requires an internet connection for its external textures, country-boundary data, geolocation services and CDN libraries.

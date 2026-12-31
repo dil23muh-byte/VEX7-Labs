@@ -1,0 +1,8 @@
+*.keystore
+keystore-*.txt
+keystore-secrets.txt
+*.env
+.env*
+*.log
+log*.txt
+.bash_history

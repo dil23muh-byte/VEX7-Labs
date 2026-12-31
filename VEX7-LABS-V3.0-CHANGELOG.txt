@@ -1,0 +1,16 @@
+VEX7 LABS v3.0 — BRAND REFRESH & EXPERIENCE UPDATE
+
+- Rebranded all public-facing NightFox Studio identity to VEX7 Labs.
+- Replaced the old fox mark with the supplied metallic VEX7 emblem.
+- Unified controls around a black, brushed-metal and restrained green palette.
+- Kept the header and footer dark and metallic in both light and dark themes.
+- Removed duplicate/overcrowded visual-effect controls from the mobile navigation.
+- Rebuilt the starfield as a document-length, scroll-aware canvas so new stars appear lower on the page.
+- Made the interactive Earth load more resilient: globe dependencies are loaded with error handling and missing texture images no longer prevent the globe from rendering.
+- Added a visual fallback if the external 3D globe service is unavailable.
+- Improved light-theme text contrast and mobile menu styling.
+- Preserved the existing contact email address: support.nightfox@gmail.com.
+
+Notes:
+- The interactive globe and map textures still require an internet connection.
+- The email address intentionally remains unchanged as requested.
