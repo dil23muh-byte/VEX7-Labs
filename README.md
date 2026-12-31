@@ -1,3 +1,7 @@
+# VEX7 Labs — v3.1
+
+Homepage update: interactive 3D Earth with selectable countries, approximate IP visitor marker, and country details (region, capital, population, area). The Earth is rendered at runtime through Three.js/globe.gl and does not require a separate Earth.glb asset. External globe, map, texture and geolocation services require an internet connection.
+
 # VEX7 Labs — Web Sitesi Paketi
 
 Mor-siyah temalı, mobil uyumlu ve statik VEX7 Labs sitesi. v2.9 ana sayfasında gönderilen 3D Samanyolu GLB modeli arka plan olarak kullanılır ve büyük, etkileşimli bir Dünya gösterilir. Eski tilki GLB dosyası pakette referans amacıyla tutulur ancak ana sayfada görüntülenmez.

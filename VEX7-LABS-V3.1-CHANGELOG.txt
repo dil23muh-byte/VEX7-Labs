@@ -1,0 +1,13 @@
+VEX7 LABS v3.1 — INTERACTIVE EARTH & COUNTRY EXPLORER
+
+- Expanded the homepage Earth experience with a country information panel.
+- Country selection now displays region, capital, population and area when data is available.
+- IP-based approximate visitor location continues to be marked on the globe and now preloads the detected country's information.
+- Added a fallback globe library CDN and a built-in solar-position calculation if the solar helper is unavailable.
+- Updated selected-country and visitor markers to the VEX7 metallic/green visual palette.
+- Added responsive country information cards for mobile screens.
+
+Notes:
+- The Earth is rendered as an interactive 3D globe at runtime; a separate Earth.glb file is not required by this implementation.
+- Globe libraries, Earth textures, country boundaries, country facts and approximate IP geolocation use external services and require an internet connection.
+- IP location is approximate and may be affected by VPNs and mobile network routing.

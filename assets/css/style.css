@@ -802,3 +802,18 @@ button:not(.icon-btn):not(.menu-toggle):not(.theme-toggle):not(.lang-toggle):not
 }
 button:not(.icon-btn):not(.menu-toggle):not(.theme-toggle):not(.lang-toggle):not(.btn-primary):not(.btn-secondary):not(.btn-quiet):hover{filter:brightness(1.08)}
 .announcement-pulse,.world-live-dot{background:#83d7a2!important;box-shadow:0 0 14px rgba(131,215,162,.55)!important}
+
+/* VEX7 Labs v3.1 — interactive country information panel */
+.world-country-details{position:relative;z-index:2;display:grid;grid-template-columns:minmax(150px,.8fr) 2fr;gap:20px;align-items:center;padding:18px 22px;border-top:1px solid rgba(190,151,255,.12);background:rgba(7,5,15,.48)}
+.world-detail-heading{display:grid;gap:5px;min-width:0}
+.world-detail-kicker{font-size:9px;letter-spacing:.18em;font-weight:800;color:#8cdbad}
+.world-detail-heading strong{font-size:17px;line-height:1.25;color:#f1f3f4;overflow-wrap:anywhere}
+.world-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.world-detail-item{display:grid;gap:5px;min-width:0;padding:10px 12px;border:1px solid rgba(190,151,255,.13);border-radius:12px;background:rgba(255,255,255,.025)}
+.world-detail-item span{font-size:10px;color:#a8adb4}
+.world-detail-item strong{font-size:12px;color:#e8ebef;line-height:1.35;overflow-wrap:anywhere}
+.world-detail-note{grid-column:1/-1;margin:0;color:#9299a2;font-size:10px;line-height:1.5}
+[data-theme="light"] .world-country-details{background:rgba(7,10,12,.94);border-color:rgba(255,255,255,.08)}
+[data-theme="light"] .world-detail-heading strong,[data-theme="light"] .world-detail-item strong{color:#f1f3f4}
+[data-theme="light"] .world-detail-item span,[data-theme="light"] .world-detail-note{color:#aeb5bc}
+@media(max-width:700px){.world-country-details{grid-template-columns:1fr;gap:13px;padding:15px}.world-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.world-detail-heading strong{font-size:15px}.world-detail-item{padding:9px 10px}}

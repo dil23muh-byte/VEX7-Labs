@@ -10,6 +10,13 @@ let solar;
   const ipStatusEl = document.getElementById('world-ip-status');
   const countryNameEl = document.getElementById('world-country-name');
   const clockEl = document.getElementById('world-utc-clock');
+  const detailTitleEl = document.getElementById('world-detail-title');
+  const detailRegionEl = document.getElementById('world-detail-region');
+  const detailCapitalEl = document.getElementById('world-detail-capital');
+  const detailPopulationEl = document.getElementById('world-detail-population');
+  const detailAreaEl = document.getElementById('world-detail-area');
+  const detailNoteEl = document.getElementById('world-detail-note');
+  const countryDetailsCache = new Map();
   const mobile = window.matchMedia('(max-width: 700px)').matches;
   const dayTextureUrl = 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-day.jpg';
   const nightTextureUrl = 'https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg';
@@ -38,7 +45,11 @@ let solar;
       country: (name) => name,
       loading: 'Preparing the Earth…',
       unavailable: 'The interactive globe could not be loaded. Please check your internet connection.',
-      utc: (date) => `UTC ${date}`
+      utc: (date) => `UTC ${date}`,
+      detailHint: 'Select a country to view its details.',
+      loadingDetails: 'Loading country information…',
+      unavailableDetails: 'Additional country details are currently unavailable.',
+      region: 'Region', capital: 'Capital', population: 'Population', area: 'Area'
     } : {
       locating: 'IP konumun aranıyor…',
       location: (country) => `IP konumun: ${country}`,
@@ -47,7 +58,11 @@ let solar;
       country: (name) => name,
       loading: 'Dünya hazırlanıyor…',
       unavailable: 'Etkileşimli Dünya yüklenemedi. İnternet bağlantını kontrol et.',
-      utc: (date) => `UTC ${date}`
+      utc: (date) => `UTC ${date}`,
+      detailHint: 'Ülke bilgilerini görmek için haritadan bir ülke seç.',
+      loadingDetails: 'Ülke bilgileri yükleniyor…',
+      unavailableDetails: 'Ek ülke bilgileri şu anda alınamıyor.',
+      region: 'Bölge', capital: 'Başkent', population: 'Nüfus', area: 'Yüz ölçümü'
     };
   };
 
@@ -63,15 +78,22 @@ let solar;
   }
 
   function sunPositionAt(date) {
-    const dayStart = new Date(date.getTime()).setUTCHours(0, 0, 0, 0);
-    const t = solar.century(date);
-    const longitude = (dayStart - date.getTime()) / 864e5 * 360 - 180;
-    return [longitude - solar.equationOfTime(t) / 4, solar.declination(t)];
+    if (solar) {
+      const dayStart = new Date(date.getTime()).setUTCHours(0, 0, 0, 0);
+      const t = solar.century(date);
+      const longitude = (dayStart - date.getTime()) / 864e5 * 360 - 180;
+      return [longitude - solar.equationOfTime(t) / 4, solar.declination(t)];
+    }
+    const day = Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86400000);
+    const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+    const longitude = 180 - utcHours * 15;
+    const declination = 23.44 * Math.sin((2 * Math.PI * (284 + day)) / 365);
+    return [longitude, declination];
   }
 
   function updateSun() {
     const current = new Date();
-    if (globeMaterial && solar) {
+    if (globeMaterial) {
       globeMaterial.uniforms.sunPosition.value.set(...sunPositionAt(current));
     }
     if (clockEl) clockEl.textContent = strings().utc(current.toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'tr-TR', {
@@ -180,13 +202,84 @@ let solar;
     throw new Error('Country boundary data could not be loaded.');
   }
 
+  function formatNumber(value, locale = document.documentElement.lang === 'en' ? 'en-US' : 'tr-TR') {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(number) : '—';
+  }
+
+  function countryCode(feature) {
+    const p = feature?.properties || {};
+    const code = String(p.ISO_A2 || p.ISO_A2_EH || p.iso_a2 || '').toUpperCase();
+    return /^[A-Z]{2}$/.test(code) && code !== '-99' ? code : '';
+  }
+
+  async function updateCountryDetails(feature) {
+    if (!feature) return;
+    const p = feature.properties || {};
+    const name = normalizeCountryName(feature);
+    const code = countryCode(feature);
+    if (detailTitleEl) detailTitleEl.textContent = name;
+    if (detailNoteEl) detailNoteEl.textContent = strings().loadingDetails;
+    if (detailRegionEl) detailRegionEl.textContent = p.CONTINENT || p.REGION_UN || p.SUBREGION || '—';
+    if (detailCapitalEl) detailCapitalEl.textContent = p.CAPITAL || '—';
+    if (detailPopulationEl) detailPopulationEl.textContent = formatNumber(p.POP_EST || p.POPULATION);
+    if (detailAreaEl) detailAreaEl.textContent = p.AREA ? `${formatNumber(p.AREA)} km²` : '—';
+
+    if (countryDetailsCache.has(name)) {
+      applyCountryDetails(countryDetailsCache.get(name));
+      return;
+    }
+
+    let details = {
+      name,
+      region: p.CONTINENT || p.REGION_UN || p.SUBREGION || '—',
+      capital: p.CAPITAL || '—',
+      population: p.POP_EST || p.POPULATION,
+      area: p.AREA
+    };
+
+    if (code) {
+      try {
+        const response = await fetchWithTimeout(`https://restcountries.com/v3.1/alpha/${encodeURIComponent(code)}?fields=name,capital,region,subregion,population,area`, { cache: 'force-cache' }, 7000);
+        if (response.ok) {
+          const payload = await response.json();
+          const country = Array.isArray(payload) ? payload[0] : payload;
+          if (country) {
+            details = {
+              ...details,
+              region: [country.region, country.subregion].filter(Boolean).join(' · ') || details.region,
+              capital: Array.isArray(country.capital) && country.capital.length ? country.capital.join(', ') : details.capital,
+              population: country.population ?? details.population,
+              area: country.area ?? details.area
+            };
+          }
+        }
+      } catch (error) {
+        console.warn('Country detail service unavailable:', error);
+      }
+    }
+    countryDetailsCache.set(name, details);
+    applyCountryDetails(details);
+  }
+
+  function applyCountryDetails(details) {
+    if (!details) return;
+    if (detailTitleEl) detailTitleEl.textContent = details.name;
+    if (detailRegionEl) detailRegionEl.textContent = details.region || '—';
+    if (detailCapitalEl) detailCapitalEl.textContent = details.capital || '—';
+    if (detailPopulationEl) detailPopulationEl.textContent = formatNumber(details.population);
+    if (detailAreaEl) detailAreaEl.textContent = details.area ? `${formatNumber(details.area)} km²` : '—';
+    if (detailNoteEl) detailNoteEl.textContent = strings().detailHint;
+  }
+
   function showCountry(feature, coords) {
     if (!feature) return;
     selectedCountry = feature;
     const name = normalizeCountryName(feature);
     if (countryNameEl) countryNameEl.textContent = name;
+    updateCountryDetails(feature);
     if (globe) {
-      globe.polygonCapColor((item) => item === selectedCountry ? 'rgba(245, 65, 102, 0.22)' : 'rgba(0, 0, 0, 0.001)');
+      globe.polygonCapColor((item) => item === selectedCountry ? 'rgba(111, 220, 151, 0.28)' : 'rgba(0, 0, 0, 0.001)');
       if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lng)) {
         globe.pointOfView({ lat: coords.lat, lng: coords.lng, altitude: globe.pointOfView().altitude }, 650);
       }
@@ -238,14 +331,25 @@ let solar;
   async function initialize() {
     try {
       // Load dependencies at runtime so a blocked CDN can be handled gracefully.
-      const [threeModule, globeModule, solarModule] = await Promise.all([
-        import('three'),
-        import('https://esm.sh/globe.gl?external=three'),
-        import('https://esm.sh/solar-calculator')
-      ]);
+      const threeModule = await import('three');
+      let globeModule;
+      const globeSources = [
+        'https://esm.sh/globe.gl@2.41.3?external=three',
+        'https://cdn.jsdelivr.net/npm/globe.gl@2.41.3/+esm'
+      ];
+      for (const source of globeSources) {
+        try {
+          globeModule = await import(source);
+          if (globeModule && (globeModule.default || globeModule.Globe)) break;
+        } catch (error) {
+          console.warn('3D globe source unavailable:', source, error);
+        }
+      }
+      if (!globeModule) throw new Error('3D globe library could not be loaded from available CDNs.');
+      try { solar = await import('https://esm.sh/solar-calculator@1.1.0'); }
+      catch (error) { console.warn('Solar calculator unavailable; using built-in sun position calculation.', error); solar = null; }
       THREE = threeModule;
-      Globe = globeModule.default;
-      solar = solarModule;
+      Globe = globeModule.default || globeModule.Globe;
       globe = new Globe(viewport, {
         rendererConfig: {
           alpha: true,
@@ -317,13 +421,13 @@ let solar;
         globe.pointsData([{ lat: location.lat, lng: location.lng }])
           .pointLat('lat')
           .pointLng('lng')
-          .pointColor(() => '#ff315d')
+          .pointColor(() => '#83d7a2')
           .pointAltitude(0.016)
           .pointRadius(0.46)
           .pointResolution(18)
           .pointsMerge(false);
         globe.ringsData([{ lat: location.lat, lng: location.lng }])
-          .ringColor(() => 'rgba(255, 50, 91, 0.88)')
+          .ringColor(() => 'rgba(131, 215, 162, 0.9)')
           .ringAltitude(0.008)
           .ringMaxRadius(3.3)
           .ringPropagationSpeed(1.35)
@@ -342,6 +446,7 @@ let solar;
         const ipCountry = findIpCountry(visitorLocation);
         if (ipCountry && countryNameEl && countryNameEl.textContent === strings().selected) {
           countryNameEl.textContent = normalizeCountryName(ipCountry);
+          updateCountryDetails(ipCountry);
         }
       }
       setLoading('', true);
@@ -369,6 +474,7 @@ let solar;
   window.addEventListener('nightfox:languagechange', () => {
     if (ipStatusEl) ipStatusEl.textContent = visitorLocation ? strings().location(visitorLocation.country) : strings().locating;
     if (countryNameEl && !selectedCountry) countryNameEl.textContent = strings().selected;
+    if (detailNoteEl) detailNoteEl.textContent = strings().detailHint;
     if (failed) setLoading(strings().unavailable, false);
     else if (!globeMaterial) setLoading(strings().loading, false);
     updateSun();
