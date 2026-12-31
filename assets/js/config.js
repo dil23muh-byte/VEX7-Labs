@@ -25,7 +25,7 @@ window.NIGHTFOX_CONFIG = {
     key: "nf-ann-studio-roadmap-v26"           // Mesajı değiştirince bu anahtarı da değiştir, aksi halde kapatmış kullanıcılar yeni duyuruyu görmez
   },
   seasons: {
-    enabled: true,   // false yaparsan hiçbir mevsimlik efekt çalışmaz
+    enabled: false,   // false yaparsan hiçbir mevsimlik efekt çalışmaz
     force: ""        // boş: tarihe göre otomatik. Test etmek için: "kis", "ilkbahar", "yaz", "sonbahar"
   }
 };
