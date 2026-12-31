@@ -414,7 +414,7 @@
 
     const butterfly = {
       x:-40, y:rand(80,H*0.5), tx:0, ty:0, state:'entering', timer:rand(1,3),
-      wing:0, color: Math.random()>.5 ? '#f2a33c' : '#9b7be0'
+      wing:0, color: Math.random()>.5 ? '#f2a33c' : '#b4babf'
     };
     function pickLandingSpot(){ butterfly.tx = rand(W*0.15,W*0.85); butterfly.ty = rand(H*0.18,H*0.62); }
     function enterFromEdge(){
@@ -507,7 +507,7 @@
           ctx.beginPath(); ctx.ellipse(6,-4,7,5,0,0,7); ctx.fill();
           ctx.beginPath(); ctx.ellipse(6,5,6,4.4,0,0,7); ctx.fill();
           ctx.restore();
-          ctx.globalAlpha=1; ctx.fillStyle='#2a2030';
+          ctx.globalAlpha=1; ctx.fillStyle='#26282a';
           ctx.beginPath(); ctx.ellipse(0,0,1.6,7,0,0,7); ctx.fill();
           ctx.restore();
         }
@@ -518,7 +518,7 @@
           const sx = cat.x - cat.dir*i*cat.spacing;
           const hump = Math.sin(cat.phase - i*0.8)*3.2;
           ctx.beginPath(); ctx.arc(sx, cat.y-Math.abs(hump), i===0?4.4:3.6, 0, 7); ctx.fill();
-          if(i===0){ ctx.fillStyle='#2a2030'; ctx.beginPath(); ctx.arc(sx+cat.dir*2,cat.y-Math.abs(hump)-1,.9,0,7); ctx.fill(); ctx.fillStyle='#6fae4f'; }
+          if(i===0){ ctx.fillStyle='#26282a'; ctx.beginPath(); ctx.arc(sx+cat.dir*2,cat.y-Math.abs(hump)-1,.9,0,7); ctx.fill(); ctx.fillStyle='#6fae4f'; }
         }
       }
     };

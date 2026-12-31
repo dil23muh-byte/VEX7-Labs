@@ -206,10 +206,10 @@
           ctx.beginPath();ctx.moveTo(a.x,a.y);
           const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
           ctx.quadraticCurveTo(a.x,a.y,mx,my);
-          ctx.strokeStyle='rgba(175,105,255,'+(fade*.46)+')';
-          ctx.lineWidth=1+fade*5;ctx.shadowBlur=12;ctx.shadowColor='rgba(168,85,247,.72)';ctx.stroke();
+          ctx.strokeStyle='rgba(186,192,197,'+(fade*.46)+')';
+          ctx.lineWidth=1+fade*5;ctx.shadowBlur=12;ctx.shadowColor='rgba(172,178,183,.72)';ctx.stroke();
         }
-        const p=points[points.length-1];ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,Math.PI*2);ctx.fillStyle='rgba(224,169,255,.82)';ctx.shadowBlur=18;ctx.shadowColor='#a855f7';ctx.fill();ctx.restore();
+        const p=points[points.length-1];ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,Math.PI*2);ctx.fillStyle='rgba(206,212,217,.82)';ctx.shadowBlur=18;ctx.shadowColor='#acb2b7';ctx.fill();ctx.restore();
       }
       raf=requestAnimationFrame(draw);
     }
@@ -300,7 +300,7 @@
       const light = currentTheme()==='light';
       const en = document.documentElement.lang === 'en';
       themeBtns.forEach(b=>b.setAttribute('aria-label', light ? (en ? 'Switch to dark theme' : 'Koyu temaya geç') : (en ? 'Switch to light theme' : 'Açık temaya geç')));
-      if(metaColor) metaColor.setAttribute('content', light ? '#f7f3ff' : '#090710');
+      if(metaColor) metaColor.setAttribute('content', light ? '#f3f9fe' : '#0a0c0e');
     }
     function setTheme(t){
       document.documentElement.setAttribute('data-theme', t);

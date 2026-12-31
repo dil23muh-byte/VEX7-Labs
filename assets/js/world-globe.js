@@ -1,3 +1,4 @@
+window.VEX7_COLOR = { value: 0 };
 let THREE;
 let Globe;
 let solar;
@@ -140,6 +141,7 @@ let solar;
       uniform sampler2D nightTexture;
       uniform vec2 sunPosition;
       uniform vec2 globeRotation;
+      uniform float colorMix;
       varying vec3 vNormal;
       varying vec2 vUv;
       float toRad(float angle) { return angle * PI / 180.0; }
@@ -169,6 +171,9 @@ let solar;
         vec3 surface = mix(nightColor.rgb, dayColor.rgb, dayBlend);
         float twilight = 1.0 - smoothstep(0.0, 0.22, abs(lightLevel));
         surface += vec3(0.035, 0.018, 0.075) * twilight;
+        surface = mix(nightColor.rgb * 1.6 + dayColor.rgb * 0.05, dayColor.rgb * 1.25, dayBlend);
+        surface = mix(vec3(dot(surface, vec3(0.299, 0.587, 0.114))), surface, colorMix);
+        surface = mix(surface, vec3(0.28, 0.84, 0.55), (1.0 - smoothstep(0.0, 0.012, abs(lightLevel))) * 0.85);
         gl_FragColor = vec4(surface, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -180,7 +185,8 @@ let solar;
         dayTexture: { value: dayTexture },
         nightTexture: { value: nightTexture },
         sunPosition: { value: new THREE.Vector2() },
-        globeRotation: { value: new THREE.Vector2() }
+        globeRotation: { value: new THREE.Vector2() },
+        colorMix: window.VEX7_COLOR
       },
       vertexShader,
       fragmentShader,
@@ -275,6 +281,7 @@ let solar;
   function showCountry(feature, coords) {
     if (!feature) return;
     selectedCountry = feature;
+    window.dispatchEvent(new CustomEvent("vex7:country", { detail: feature.properties || {} }));
     const name = normalizeCountryName(feature);
     if (countryNameEl) countryNameEl.textContent = name;
     updateCountryDetails(feature);
@@ -365,7 +372,7 @@ let solar;
         .height(height)
         .backgroundColor('rgba(0,0,0,0)')
         .showAtmosphere(true)
-        .atmosphereColor('#9a6cff')
+        .atmosphereColor('#bcc2c7')
         .atmosphereAltitude(0.16);
 
       const renderer = globe.renderer();
@@ -380,14 +387,14 @@ let solar;
       globe.controls().zoomSpeed = 0.72;
       globe.pointOfView({ lat: 17, lng: 8, altitude: mobile ? 1.75 : 1.55 }, 0);
 
-      globe.scene().add(new THREE.AmbientLight(0xc7b6ff, 0.45));
+      globe.scene().add(new THREE.AmbientLight(0xd5dbe0, 0.45));
       globe.scene().add(new THREE.DirectionalLight(0xffffff, 0.28));
 
       const textureLoader = new THREE.TextureLoader();
       textureLoader.setCrossOrigin('anonymous');
       const textures = await Promise.allSettled([
-        textureLoader.loadAsync(dayTextureUrl),
-        textureLoader.loadAsync(nightTextureUrl)
+        textureLoader.loadAsync(dayTextureUrl).catch(() => textureLoader.loadAsync(dayTextureUrl.replace('cdn.jsdelivr.net/npm', 'unpkg.com'))),
+        textureLoader.loadAsync(nightTextureUrl).catch(() => textureLoader.loadAsync(nightTextureUrl.replace('cdn.jsdelivr.net/npm', 'unpkg.com')))
       ]);
       if (textures.every((result) => result.status === 'fulfilled')) {
         globeMaterial = createDayNightMaterial(textures[0].value, textures[1].value);
@@ -406,7 +413,7 @@ let solar;
           .polygonAltitude(0.0018)
           .polygonCapColor(() => 'rgba(0, 0, 0, 0.001)')
           .polygonSideColor(() => 'rgba(0, 0, 0, 0.001)')
-          .polygonStrokeColor(() => 'rgba(190, 164, 255, 0.48)')
+          .polygonStrokeColor(() => 'rgba(204,210,215, 0.48)')
           .polygonLabel((feature) => `<div class="world-country-tooltip">${normalizeCountryName(feature)}</div>`)
           .polygonsTransitionDuration(0)
           .onPolygonClick((feature, event, coords) => showCountry(feature, coords))

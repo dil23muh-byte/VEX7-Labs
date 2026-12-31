@@ -1,0 +1,6 @@
+VEX7 Labs 4.0
+- Mor/pembe renkler kaldırıldı
+- Metalik tema, şeffaf logo, yeni favicon, ana sayfada büyük amblem
+- Sade mobil menü; efekt/performans butonları kaldırıldı
+- Yıldız sayısı sınırlandı
+- E-posta adresi değiştirilmedi

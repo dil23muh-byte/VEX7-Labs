@@ -48,13 +48,13 @@
     return button;
   }
 
-  if (headerActions && !headerActions.querySelector('.effects-toggle')) {
+  if (false && headerActions && !headerActions.querySelector('.effects-toggle')) {
     const button = makeButton('icon-btn effects-toggle', true);
     const themeButton = headerActions.querySelector('.theme-toggle');
     if (themeButton && themeButton.nextSibling) headerActions.insertBefore(button, themeButton.nextSibling);
     else headerActions.appendChild(button);
   }
-  if (nav && !nav.querySelector('.effects-nav-toggle')) {
+  if (false && nav && !nav.querySelector('.effects-nav-toggle')) {
     nav.appendChild(makeButton('effects-nav-toggle', false));
   }
 
@@ -78,7 +78,7 @@
 (function () {
   const root = document.documentElement;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (root.dataset.effects === 'off' || reduced) return;
+  return; /* replaced by CSS view transitions */
 
   document.body.classList.add('nf-page-enter');
   requestAnimationFrame(() => document.body.classList.add('nf-page-ready'));
@@ -159,13 +159,13 @@
     return button;
   }
 
-  if (headerActions && !headerActions.querySelector('.performance-toggle')) {
+  if (false && headerActions && !headerActions.querySelector('.performance-toggle')) {
     const button = buildButton('icon-btn performance-toggle', true);
     const effects = headerActions.querySelector('.effects-toggle');
     if (effects && effects.nextSibling) headerActions.insertBefore(button, effects.nextSibling);
     else headerActions.appendChild(button);
   }
-  if (nav && !nav.querySelector('.performance-nav-toggle')) {
+  if (false && nav && !nav.querySelector('.performance-nav-toggle')) {
     nav.appendChild(buildButton('performance-nav-toggle', false));
   }
 

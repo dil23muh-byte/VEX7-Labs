@@ -21,7 +21,7 @@
   function buildField() {
     const docHeight = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const random = seededRandom(724731);
-    const count = Math.min(1800, Math.max(520, Math.round((width * docHeight) / 1500)));
+    const count = Math.min(width < 760 ? 650 : 1400, Math.max(320, Math.round((width * docHeight) / 1500)));
     stars = Array.from({ length: count }, (_, index) => ({
       x: random() * width,
       y: random() * docHeight,
